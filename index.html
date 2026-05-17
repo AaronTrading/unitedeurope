@@ -1,0 +1,3432 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>United Europe — Fédération Continentale des Peuples Libres</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ─── TOKENS ─── */
+      :root {
+        --blue: #003399;
+        --blue-deep: #001f6b;
+        --blue-mid: #0044cc;
+        --blue-pale: #e8eef8;
+        --gold: #c8a52e;
+        --gold-light: #e2c060;
+        --gold-pale: #f5edd0;
+        --white: #ffffff;
+        --off-white: #f9f8f5;
+        --paper: #f3f1ec;
+        --text: #111827;
+        --text-mid: #374151;
+        --text-light: #6b7280;
+        --border: #e5e3dd;
+        --border-blue: rgba(0, 51, 153, 0.1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--off-white);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+
+      img {
+        display: block;
+        width: 100%;
+      }
+
+      ::-webkit-scrollbar {
+        width: 3px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--off-white);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--blue);
+      }
+
+      /* ═══════ NAV ═══════ */
+      nav {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 999;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+        background: rgba(255, 255, 255, 0.97);
+        border-bottom: 1px solid var(--border-blue);
+        backdrop-filter: blur(8px);
+      }
+
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        text-decoration: none;
+      }
+
+      /* 12 EU stars micro-emblem */
+      .stars-mini {
+        position: relative;
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+      }
+
+      .nav-name {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+        color: var(--blue);
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 1.8rem;
+        list-style: none;
+      }
+      .nav-links a {
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        color: var(--text-mid);
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+      .nav-links a:hover {
+        color: var(--blue);
+      }
+
+      .nav-cta {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--white);
+        background: var(--blue);
+        padding: 0.55rem 1.4rem;
+        text-decoration: none;
+        transition: background 0.2s;
+      }
+      .nav-cta:hover {
+        background: var(--blue-deep);
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .hamburger span {
+        display: block;
+        width: 22px;
+        height: 1.5px;
+        background: var(--blue);
+      }
+
+      /* ═══════ MOBILE MENU ═══════ */
+      .mob {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: var(--blue-deep);
+        z-index: 998;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+      }
+      .mob.open {
+        display: flex;
+      }
+      .mob a {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: var(--white);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .mob a:hover {
+        color: var(--gold-light);
+      }
+      .mob-close {
+        position: absolute;
+        top: 1.2rem;
+        right: 1.8rem;
+        background: none;
+        border: none;
+        font-size: 1.4rem;
+        color: var(--gold-light);
+        cursor: pointer;
+      }
+
+      /* ═══════ HERO ═══════ */
+      #hero {
+        min-height: 100svh;
+        background: var(--blue);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .hero-photo {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            to right,
+            rgba(0, 31, 107, 0.92) 0%,
+            rgba(0, 51, 153, 0.75) 50%,
+            rgba(0, 31, 107, 0.4) 100%
+          ),
+          url('./fond.jpg') center/cover no-repeat;
+      }
+
+      /* Gold bar top */
+      .hero-goldbar {
+        position: absolute;
+        top: 60px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: #fbd70e;
+        z-index: 2;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 3;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 8rem 2.5rem 5rem;
+        max-width: 780px;
+      }
+
+      .hero-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--gold-light);
+        margin-bottom: 1.8rem;
+      }
+      .hero-eyebrow::before {
+        content: '';
+        width: 32px;
+        height: 1px;
+        background: var(--gold);
+      }
+
+      /* Big stars SVG in hero */
+      .hero-emblem {
+        margin-bottom: 2rem;
+      }
+
+      .hero-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 900;
+        font-size: clamp(3.2rem, 10vw, 7.5rem);
+        line-height: 1;
+        letter-spacing: -0.01em;
+        color: var(--white);
+        margin-bottom: 0.5rem;
+      }
+
+      .hero-title-line2 {
+        font-family: 'Playfair Display', serif;
+        font-weight: 400;
+        font-style: italic;
+        font-size: clamp(1.1rem, 3vw, 2rem);
+        color: var(--gold-light);
+        letter-spacing: 0.12em;
+        margin-bottom: 2rem;
+      }
+
+      .hero-desc {
+        font-size: clamp(1rem, 1.8vw, 1.15rem);
+        font-weight: 400;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.78);
+        max-width: 540px;
+        margin-bottom: 2.8rem;
+      }
+
+      .hero-ctas {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .btn-primary {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--blue-deep);
+        background: var(--gold);
+        padding: 0.85rem 2rem;
+        text-decoration: none;
+        transition: background 0.2s;
+      }
+      .btn-primary:hover {
+        background: var(--gold-light);
+      }
+
+      .btn-secondary {
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--white);
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        padding: 0.85rem 2rem;
+        text-decoration: none;
+        transition:
+          border-color 0.2s,
+          color 0.2s;
+      }
+      .btn-secondary:hover {
+        border-color: var(--gold-light);
+        color: var(--gold-light);
+      }
+
+      /* Stats strip */
+      .hero-stats {
+        position: relative;
+        z-index: 3;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        border-top: 1px solid rgba(200, 165, 46, 0.25);
+        background: rgba(0, 20, 80, 0.65);
+        backdrop-filter: blur(6px);
+      }
+      @media (min-width: 640px) {
+        .hero-stats {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .hstat {
+        padding: 1.4rem 1.5rem;
+        border-right: 1px solid rgba(200, 165, 46, 0.18);
+        text-align: center;
+      }
+      .hstat:last-child,
+      .hstat:nth-child(2) {
+        border-right: none;
+      }
+      @media (min-width: 640px) {
+        .hstat:nth-child(2) {
+          border-right: 1px solid rgba(200, 165, 46, 0.18);
+        }
+        .hstat:last-child {
+          border-right: none;
+        }
+      }
+      .hstat-n {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1.9rem;
+        color: var(--gold-light);
+        line-height: 1;
+        display: block;
+      }
+      .hstat-l {
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.45);
+        margin-top: 0.3rem;
+        display: block;
+      }
+
+      /* ═══════ SECTION UTILITIES ═══════ */
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+
+      .sec {
+        padding: 5.5rem 0;
+      }
+
+      .sec-alt {
+        background: var(--paper);
+      }
+      .sec-blue {
+        background: var(--blue);
+      }
+      .sec-blue-deep {
+        background: var(--blue-deep);
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 1rem;
+      }
+      .eyebrow::before {
+        content: '';
+        width: 28px;
+        height: 2px;
+        background: var(--gold);
+        flex-shrink: 0;
+      }
+      .eyebrow.light {
+        color: var(--gold-light);
+      }
+      .eyebrow.light::before {
+        background: var(--gold-light);
+      }
+
+      .sec-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: clamp(1.9rem, 4.5vw, 3rem);
+        line-height: 1.15;
+        color: var(--blue-deep);
+        margin-bottom: 1.2rem;
+      }
+      .sec-title em {
+        font-style: italic;
+        font-weight: 400;
+        color: var(--blue-mid);
+      }
+      .sec-title.on-blue {
+        color: var(--white);
+      }
+      .sec-title.on-blue em {
+        color: var(--gold-light);
+      }
+
+      .sec-lead {
+        font-size: 1.05rem;
+        line-height: 1.85;
+        color: var(--text-mid);
+        max-width: 600px;
+      }
+
+      .gold-line {
+        width: 48px;
+        height: 2px;
+        background: var(--gold);
+        margin: 1.5rem 0;
+      }
+
+      /* ═══════ MANIFESTE ═══════ */
+      #manifeste .grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 4rem;
+        margin-top: 3.5rem;
+      }
+      @media (min-width: 900px) {
+        #manifeste .grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 5rem;
+          align-items: start;
+        }
+      }
+
+      blockquote.featured {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+        line-height: 1.55;
+        color: var(--blue-deep);
+        padding: 2rem 2rem 2rem 2.2rem;
+        border-left: 4px solid var(--gold);
+        background: var(--blue-pale);
+        position: relative;
+      }
+      blockquote.featured::before {
+        content: '\201C';
+        position: absolute;
+        top: -0.8rem;
+        left: 1rem;
+        font-size: 6rem;
+        color: var(--gold);
+        opacity: 0.25;
+        line-height: 1;
+      }
+
+      .manifeste-body p {
+        font-size: 1rem;
+        line-height: 1.9;
+        color: var(--text-mid);
+        margin-bottom: 1.1rem;
+      }
+      .manifeste-body p strong {
+        color: var(--blue-deep);
+        font-weight: 600;
+      }
+
+      .principes {
+        background: var(--blue);
+        padding: 2.2rem;
+        margin-top: 2rem;
+      }
+      .principes-title {
+        font-size: 0.62rem;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--gold-light);
+        margin-bottom: 1.4rem;
+      }
+      .principes ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .principes li {
+        display: flex;
+        gap: 0.8rem;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.82);
+      }
+      .principes li::before {
+        content: '★';
+        color: var(--gold);
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        margin-top: 0.18em;
+      }
+
+      /* ═══════ AVANT / APRÈS ═══════ */
+      #comparison {
+        background: var(--off-white);
+      }
+
+      .comp-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        margin-top: 3rem;
+        border: 1px solid var(--border);
+      }
+      @media (min-width: 768px) {
+        .comp-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .comp-col {
+        padding: 2.5rem;
+        background: var(--white);
+      }
+      .comp-col:first-child {
+        border-bottom: 1px solid var(--border);
+      }
+      @media (min-width: 768px) {
+        .comp-col:first-child {
+          border-bottom: none;
+          border-right: 1px solid var(--border);
+        }
+      }
+
+      .comp-header {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 1.8rem;
+      }
+      .comp-badge {
+        font-size: 0.58rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        padding: 0.28rem 0.75rem;
+        border: 1px solid;
+      }
+      .comp-badge.bad {
+        color: #991b1b;
+        border-color: rgba(153, 27, 27, 0.3);
+        background: rgba(153, 27, 27, 0.05);
+      }
+      .comp-badge.good {
+        color: var(--blue);
+        border-color: var(--border-blue);
+        background: var(--blue-pale);
+      }
+
+      .comp-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: var(--text);
+      }
+
+      .comp-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+      .comp-list li {
+        display: flex;
+        gap: 0.8rem;
+        font-size: 0.93rem;
+        line-height: 1.6;
+        color: var(--text-mid);
+      }
+      .ci {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.55rem;
+        font-weight: 700;
+        margin-top: 0.12em;
+      }
+      .ci.x {
+        background: rgba(153, 27, 27, 0.06);
+        color: #991b1b;
+        border: 1px solid rgba(153, 27, 27, 0.2);
+      }
+      .ci.v {
+        background: var(--blue-pale);
+        color: var(--blue);
+        border: 1px solid var(--border-blue);
+      }
+
+      /* ═══════ PILIERS ═══════ */
+      #pillars {
+        background: #142143;
+        position: relative;
+        overflow: hidden;
+      }
+      #pillars::before {
+        content: '';
+        position: absolute;
+        right: -100px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        border: 1px solid rgba(200, 165, 46, 0.08);
+        pointer-events: none;
+      }
+      #pillars::after {
+        content: '';
+        position: absolute;
+        right: -60px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 350px;
+        height: 350px;
+        border-radius: 50%;
+        border: 1px solid rgba(200, 165, 46, 0.06);
+        pointer-events: none;
+      }
+
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1px;
+        margin-top: 3rem;
+        background: rgba(200, 165, 46, 0.12);
+        border: 1px solid rgba(200, 165, 46, 0.12);
+        position: relative;
+      }
+      @media (min-width: 600px) {
+        .pillars-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 900px) {
+        .pillars-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .pillar {
+        background: #142143;
+        padding: 2.2rem 2rem;
+        transition: background 0.3s;
+        position: relative;
+      }
+      .pillar:hover {
+        background: var(--blue-deep);
+      }
+
+      .pillar-num {
+        font-family: 'Playfair Display', serif;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        color: var(--gold);
+        margin-bottom: 1rem;
+        display: block;
+      }
+      .pillar-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: var(--white);
+        margin-bottom: 0.8rem;
+      }
+      .pillar-text {
+        font-size: 0.88rem;
+        line-height: 1.75;
+        color: rgba(255, 255, 255, 0.62);
+      }
+      .pillar-icon {
+        font-size: 1.4rem;
+        margin-bottom: 0.8rem;
+        display: block;
+      }
+
+      /* ═══════ GALERIE ═══════ */
+      #gallery {
+        background: var(--paper);
+      }
+
+      .gal-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3px;
+        margin-top: 3rem;
+      }
+      @media (min-width: 768px) {
+        .gal-grid {
+          grid-template-columns: 2fr 1fr 1fr;
+          grid-template-rows: 240px 240px;
+        }
+        .gal-grid .gi:first-child {
+          grid-row: span 2;
+        }
+      }
+
+      .gi {
+        position: relative;
+        overflow: hidden;
+        background: var(--blue);
+        min-height: 160px;
+      }
+
+      .gi img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s ease;
+      }
+      .gi:hover img {
+        transform: scale(1.04);
+      }
+
+      .gi-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(0, 31, 107, 0.75) 0%,
+          transparent 55%
+        );
+      }
+      .gi-caption {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem 1.1rem;
+      }
+      .gi-caption strong {
+        display: block;
+        font-family: 'Playfair Display', serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--white);
+        line-height: 1.3;
+      }
+      .gi-caption span {
+        font-size: 0.65rem;
+        font-weight: 500;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--gold-light);
+        opacity: 0.85;
+      }
+
+      /* ═══════ CARTE (placeholder) ═══════ */
+      #carte {
+        background: var(--off-white);
+      }
+
+      .carte-placeholder {
+        margin-top: 3rem;
+        border: 1px solid var(--border);
+        background: var(--white);
+        aspect-ratio: 16/7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .carte-placeholder::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 70% 60% at 40% 50%,
+            rgba(0, 51, 153, 0.05) 0%,
+            transparent 70%
+          ),
+          repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 39px,
+            rgba(0, 51, 153, 0.04) 40px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 39px,
+            rgba(0, 51, 153, 0.04) 40px
+          );
+      }
+
+      .carte-placeholder-icon {
+        font-size: 2.5rem;
+        position: relative;
+      }
+      .carte-placeholder p {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-size: 1.2rem;
+        color: var(--text-light);
+        position: relative;
+        text-align: center;
+      }
+      .carte-placeholder small {
+        font-size: 0.72rem;
+        color: var(--text-light);
+        letter-spacing: 0.1em;
+        position: relative;
+        text-align: center;
+      }
+
+      /* EU map SVG grid overlay */
+      .carte-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.06;
+      }
+
+      /* ═══════ GOUVERNANCE ═══════ */
+      #gouvernance {
+        background: var(--paper);
+      }
+
+      .gov-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1px;
+        margin-top: 3rem;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+      @media (min-width: 700px) {
+        .gov-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .gov-block {
+        background: var(--white);
+        padding: 2.2rem;
+        border-top: 3px solid var(--blue);
+        transition: background 0.25s;
+      }
+      .gov-block:nth-child(2n) {
+        border-top-color: var(--gold);
+      }
+      .gov-block:hover {
+        background: var(--blue-pale);
+      }
+
+      .gov-tag {
+        font-size: 0.6rem;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--blue);
+        margin-bottom: 0.7rem;
+        display: block;
+      }
+      .gov-block:nth-child(2n) .gov-tag {
+        color: var(--gold);
+      }
+
+      .gov-title {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: var(--blue-deep);
+        margin-bottom: 0.8rem;
+        line-height: 1.3;
+      }
+      .gov-text {
+        font-size: 0.92rem;
+        line-height: 1.8;
+        color: var(--text-mid);
+      }
+
+      /* ═══════ CTA FINAL ═══════ */
+      #cta {
+        background: var(--blue-deep);
+        padding: 6rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      #cta::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 60% 80% at 50% 50%,
+          rgba(200, 165, 46, 0.08) 0%,
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+
+      .cta-emblem {
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: center;
+      }
+
+      .cta-title {
+        position: relative;
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: clamp(2rem, 5.5vw, 3.8rem);
+        line-height: 1.2;
+        color: var(--white);
+        margin-bottom: 1.2rem;
+      }
+      .cta-title em {
+        color: var(--gold-light);
+        font-style: italic;
+        font-weight: 400;
+      }
+      .cta-sub {
+        position: relative;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.6);
+        max-width: 460px;
+        margin: 0 auto 2.8rem;
+      }
+      .cta-btns {
+        position: relative;
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .btn-gold {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--blue-deep);
+        background: var(--gold);
+        padding: 0.85rem 2rem;
+        text-decoration: none;
+        transition: background 0.2s;
+      }
+      .btn-gold:hover {
+        background: var(--gold-light);
+      }
+      .btn-ghost-white {
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.8);
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.85rem 2rem;
+        text-decoration: none;
+        transition: border-color 0.2s;
+      }
+      .btn-ghost-white:hover {
+        border-color: var(--gold-light);
+        color: var(--gold-light);
+      }
+
+      /* ═══════ FOOTER ═══════ */
+      footer {
+        background: var(--blue-deep);
+        border-top: 1px solid rgba(251, 215, 14, 0.2);
+        padding: 3.5rem 2rem 2rem;
+      }
+      .footer-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+      @media (min-width: 768px) {
+        .footer-wrap {
+          grid-template-columns: 2fr 1fr 1fr;
+        }
+      }
+
+      .footer-brand {
+        font-family: 'Playfair Display', serif;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #fbd70e;
+        margin-bottom: 0.7rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .footer-tagline {
+        font-style: italic;
+        font-size: 0.88rem;
+        color: rgba(255, 255, 255, 0.38);
+        line-height: 1.7;
+        max-width: 270px;
+      }
+      .fcol-title {
+        font-size: 0.58rem;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #fbd70e;
+        margin-bottom: 1rem;
+        display: block;
+      }
+      .flinks {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+      .flinks a {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.38);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+      .flinks a:hover {
+        color: #fbd70e;
+      }
+
+      .footer-bottom {
+        max-width: 1100px;
+        margin: 2.5rem auto 0;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.72rem;
+        color: rgba(255, 255, 255, 0.25);
+        letter-spacing: 0.08em;
+      }
+
+      /* ═══════ REVEAL ═══════ */
+      .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /*=============   MAP   ===============*/
+
+      .map-section .map-head {
+        margin-bottom: 0.85rem;
+      }
+      .map-section .map-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .map-section .map-stats span {
+        font-size: 0.78rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+        color: var(--blue-deep);
+        border: 1px solid var(--border-blue);
+        border-radius: 999px;
+        padding: 0.28rem 0.65rem;
+        background: rgba(255, 255, 255, 0.72);
+      }
+      .map-layout {
+        display: grid;
+        gap: 0.5rem;
+      }
+      .map-canvas-wrap {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-blue);
+        box-shadow: 0 22px 45px rgba(0, 51, 153, 0.08);
+        background: rgba(255, 255, 255, 0.55);
+        min-height: 280px;
+      }
+      #federation-map {
+        height: min(52vh, 440px);
+        width: 100%;
+        z-index: 1;
+      }
+      .map-sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        max-height: min(52vh, 440px);
+        min-width: 0;
+      }
+      .map-search {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--border-blue);
+        padding: 0.45rem 0.55rem;
+        font: inherit;
+        font-size: 0.82rem;
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.85);
+      }
+      .map-search::placeholder {
+        color: var(--text-light);
+      }
+      .country-list {
+        list-style: none;
+        overflow-y: auto;
+        border-radius: 12px;
+        border: 1px solid var(--border-blue);
+        background: rgba(255, 255, 255, 0.82);
+        flex: 1;
+        min-height: 120px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(0, 51, 153, 0.35) rgba(0, 51, 153, 0.06);
+      }
+      .country-list::-webkit-scrollbar {
+        width: 5px;
+      }
+      .country-list::-webkit-scrollbar-track {
+        background: rgba(0, 51, 153, 0.06);
+        border-radius: 4px;
+      }
+      .country-list::-webkit-scrollbar-thumb {
+        background: rgba(0, 51, 153, 0.35);
+        border-radius: 4px;
+      }
+      .country-list button {
+        width: 100%;
+        text-align: left;
+        border: 0;
+        border-bottom: 1px solid var(--border-blue);
+        background: transparent;
+        padding: 0.38rem 0.45rem;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--blue-deep);
+        display: flex;
+        justify-content: space-between;
+        gap: 0.35rem;
+        align-items: center;
+      }
+      .country-list button small {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: #fbd70e;
+        white-space: nowrap;
+      }
+      .country-list button:hover,
+      .country-list button.is-active {
+        background: var(--blue-pale);
+      }
+      .map-detail {
+        margin-top: 0.75rem;
+        border-radius: 12px;
+        border: 1px solid var(--border-blue);
+        background: rgba(255, 255, 255, 0.9);
+        padding: 0.85rem;
+        font-size: 0.9rem;
+        color: var(--text-mid);
+      }
+      .map-detail h3 {
+        color: var(--blue-deep);
+        font-size: 1rem;
+        margin-bottom: 0.45rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+      .map-detail .cols {
+        display: grid;
+        gap: 0.65rem;
+      }
+      @media (min-width: 640px) {
+        .map-detail .cols {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .map-detail ul {
+        margin: 0;
+        padding-left: 1.1rem;
+      }
+      .map-detail li {
+        margin-bottom: 0.2rem;
+      }
+      .leaflet-popup-content-wrapper {
+        border-radius: 12px;
+      }
+      @media (min-width: 700px) {
+        .map-layout {
+          grid-template-columns: minmax(0, 1fr) minmax(10rem, 13.5rem);
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── MOBILE MENU ── -->
+    <div class="mob" id="mobMenu">
+      <button
+        class="mob-close"
+        onclick="document.getElementById('mobMenu').classList.remove('open')"
+      >
+        ✕
+      </button>
+      <a
+        href="#manifeste"
+        onclick="document.getElementById('mobMenu').classList.remove('open')"
+        >Manifeste</a
+      >
+      <a
+        href="#comparison"
+        onclick="document.getElementById('mobMenu').classList.remove('open')"
+        >Avant / Après</a
+      >
+      <a
+        href="#pillars"
+        onclick="document.getElementById('mobMenu').classList.remove('open')"
+        >Fondements</a
+      >
+      <a
+        href="#gallery"
+        onclick="document.getElementById('mobMenu').classList.remove('open')"
+        >Les Peuples</a
+      >
+      <a
+        href="#gouvernance"
+        onclick="document.getElementById('mobMenu').classList.remove('open')"
+        >Gouvernance</a
+      >
+    </div>
+
+    <!-- ── NAV ── -->
+    <nav>
+      <a href="#hero" class="nav-brand">
+        <img
+          src="transparentb.png"
+          style="height: 180px; width: auto"
+          alt="United Europe"
+        />
+      </a>
+      <ul class="nav-links">
+        <li><a href="#manifeste">Manifeste</a></li>
+        <li><a href="#comparison">Avant / Après</a></li>
+        <li><a href="#pillars">Fondements</a></li>
+        <li><a href="#gallery">Les Peuples</a></li>
+        <li><a href="#gouvernance">Gouvernance</a></li>
+      </ul>
+      <a href="#manifeste" class="nav-cta">Lire le Manifeste</a>
+      <button
+        class="hamburger"
+        onclick="document.getElementById('mobMenu').classList.add('open')"
+      >
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+    <section id="hero">
+      <div class="hero-photo"></div>
+      <div class="hero-goldbar"></div>
+
+      <div class="hero-content">
+        <!-- 12 stars emblem -->
+        <div class="hero-emblem">
+          <svg
+            width="64"
+            height="64"
+            viewBox="0 0 64 64"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="32"
+              cy="32"
+              r="30"
+              fill="none"
+              stroke="rgba(200,165,46,0.35)"
+              stroke-width="0.8"
+            />
+            <g transform="translate(32,32)" fill="#fbd70e">
+              <g transform="rotate(0)   translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(30)  translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(60)  translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(90)  translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(120) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(150) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(180) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(210) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(240) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(270) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(300) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+              <g transform="rotate(330) translate(0,-24)">
+                <polygon
+                  points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-eyebrow">Fédération Continentale Européenne</div>
+
+        <img
+          src="transparent.png"
+          style="
+            width: min(340px, 80vw);
+            height: 340px;
+            margin-bottom: 1.5rem;
+            margin-top: -120px;
+            margin-bottom: -100px;
+          "
+          alt="United Europe"
+        />
+        <p class="hero-title-line2">La paix par la souveraineté des Peuples.</p>
+
+        <p class="hero-desc">
+          Un continent refondé sur ses identités réelles. 335 entités
+          souveraines. Une fédération qui protège chaque culture, chaque langue,
+          chaque terre — contre l'effacement jacobin qui a duré deux siècles.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#manifeste" class="btn-primary">Lire le Manifeste</a>
+          <a href="#comparison" class="btn-secondary">Avant / Après</a>
+        </div>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hstat">
+          <span class="hstat-n">335</span>
+          <span class="hstat-l">Entités Souveraines</span>
+        </div>
+        <div class="hstat">
+          <span class="hstat-n">1 Md</span>
+          <span class="hstat-l">Citoyens Fédéraux</span>
+        </div>
+        <div class="hstat">
+          <span class="hstat-n">0</span>
+          <span class="hstat-l">Empire</span>
+        </div>
+        <div class="hstat">
+          <span class="hstat-n">∞</span>
+          <span class="hstat-l">Cultures Protégées</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     MANIFESTE
+══════════════════════════════════ -->
+    <section id="manifeste" class="sec">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow">Manifeste Fondateur</div>
+          <h2 class="sec-title">
+            Ce que nous <em>refusons</em><br />et ce que nous bâtissons
+          </h2>
+        </div>
+
+        <div class="grid reveal">
+          <div>
+            <blockquote class="featured">
+              Les États jacobins modernes n'ont pas uni les peuples. Ils les ont
+              effacés au profit de récits historiques fabriqués de toutes
+              pièces.
+            </blockquote>
+            <div class="gold-line"></div>
+            <div class="manifeste-body">
+              <p>
+                Pendant deux siècles, les États-nations ont construit leur
+                légitimité en détruisant les identités millénaires qui les
+                précédaient. La Bretagne, l'Occitanie, la Catalogne, la Saxe, le
+                Daghestan — autant de civilisations réduites à de simples
+                régions administratives.
+              </p>
+              <p>
+                Leurs langues furent stigmatisées. Leurs coutumes interdites.
+                Leurs histoires réécrites.
+                <strong
+                  >C'est cette violence silencieuse que United Europe vient
+                  corriger.</strong
+                >
+              </p>
+              <p>
+                La fragmentation n'est pas une faiblesse — c'est la forme la
+                plus avancée de paix durable. Un continent de 335 entités
+                souveraines ne peut être dominé par aucune puissance impériale.
+              </p>
+            </div>
+          </div>
+          <div>
+            <div class="principes">
+              <div class="principes-title">Principes Fondateurs</div>
+              <ul>
+                <li>
+                  Très peu d'impôts et de taxes — la richesse reste dans les
+                  mains du peuple
+                </li>
+                <li>
+                  Liberté individuelle et protection renforcée des droits
+                  fondamentaux
+                </li>
+                <li>
+                  Justice efficace et accessible — sans jargon, sans opacité
+                </li>
+                <li>
+                  Cultures et langues régionales protégées constitutionnellement
+                </li>
+                <li>
+                  Agriculture saine, ancestrale, ancrée dans les terroirs et les
+                  saisons
+                </li>
+                <li>
+                  Société non pervertie, retour à l'essentiel et au bonheur
+                  véritable
+                </li>
+                <li>
+                  Souveraineté énergétique totale via SMR et énergies
+                  renouvelables
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     AVANT / APRÈS
+══════════════════════════════════ -->
+    <section id="comparison" class="sec sec-alt">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow">Transformation</div>
+          <h2 class="sec-title">Avant <em>&amp;</em> Après</h2>
+          <p class="sec-lead">
+            Deux visions du continent. L'une qui efface. L'autre qui protège.
+          </p>
+        </div>
+
+        <div class="comp-grid reveal">
+          <div class="comp-col">
+            <div class="comp-header">
+              <span class="comp-badge bad">Aujourd'hui</span>
+              <span class="comp-title">L'Europe des États jacobins</span>
+            </div>
+            <ul class="comp-list">
+              <li>
+                <span class="ci x">✕</span>Cultures régionales effacées par des
+                récits nationaux inventés
+              </li>
+              <li>
+                <span class="ci x">✕</span>Fiscalité confiscatoire : 40 à 60 %
+                de prélèvements obligatoires
+              </li>
+              <li>
+                <span class="ci x">✕</span>Justice opaque, lente, réservée aux
+                initiés du jargon juridique
+              </li>
+              <li>
+                <span class="ci x">✕</span>Langues minoritaires marginalisées ou
+                interdites d'enseignement
+              </li>
+              <li>
+                <span class="ci x">✕</span>Agriculture industrielle déracinée,
+                chimique, déconnectée de la terre
+              </li>
+              <li>
+                <span class="ci x">✕</span>Grandes puissances pouvant déclencher
+                des conflits continentaux
+              </li>
+              <li>
+                <span class="ci x">✕</span>Démocratie représentative corrompue,
+                déconnectée du peuple
+              </li>
+              <li>
+                <span class="ci x">✕</span>Dépendance énergétique envers des
+                régimes autoritaires étrangers
+              </li>
+              <li>
+                <span class="ci x">✕</span>Société consumériste, loin des
+                besoins essentiels de l'être humain
+              </li>
+            </ul>
+          </div>
+          <div class="comp-col">
+            <div class="comp-header">
+              <span class="comp-badge good">United Europe</span>
+              <span class="comp-title">La Fédération des Peuples Libres</span>
+            </div>
+            <ul class="comp-list">
+              <li>
+                <span class="ci v">✓</span>Chaque culture protégée
+                constitutionnellement dans son État souverain
+              </li>
+              <li>
+                <span class="ci v">✓</span>Fiscalité minimale et transparente,
+                l'essentiel, rien de plus
+              </li>
+              <li>
+                <span class="ci v">✓</span>Justice axiomatique : codes courts,
+                clairs, accessibles à tous
+              </li>
+              <li>
+                <span class="ci v">✓</span>Toutes les langues reconnues,
+                enseignées, pleinement vivantes
+              </li>
+              <li>
+                <span class="ci v">✓</span>Agriculture ancestrale, saine, ancrée
+                dans les terroirs locaux
+              </li>
+              <li>
+                <span class="ci v">✓</span>Paix structurelle : aucune entité
+                assez grande pour dominer
+              </li>
+              <li>
+                <span class="ci v">✓</span>Démocratie directe dans chaque État —
+                le peuple décide vraiment
+              </li>
+              <li>
+                <span class="ci v">✓</span>Indépendance totale via SMR et fermes
+                solaires continentales
+              </li>
+              <li>
+                <span class="ci v">✓</span>Retour à l'essentiel : famille,
+                terre, communauté, bonheur réel
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     6 PILIERS
+══════════════════════════════════ -->
+    <section id="pillars" class="sec">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow light">Fondements Constitutionnels</div>
+          <h2 class="sec-title on-blue">
+            Les six piliers<br /><em>de la Fédération</em>
+          </h2>
+        </div>
+
+        <div class="pillars-grid reveal">
+          <div class="pillar">
+            <span class="pillar-num">I</span>
+            <span class="pillar-icon">⚖️</span>
+            <div class="pillar-title">Justice Axiomatique</div>
+            <p class="pillar-text">
+              Des codes de lois réduits au strict nécessaire. Courts, clairs,
+              sans jargon. La loi appartient au peuple, pas aux juristes.
+            </p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">II</span>
+            <span class="pillar-icon">🏛️</span>
+            <div class="pillar-title">Démocratie Directe</div>
+            <p class="pillar-text">
+              Dans chaque État, les citoyens votent directement les lois qui les
+              gouvernent. Le Sénat Fédéral gère uniquement les affaires
+              communes.
+            </p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">III</span>
+            <span class="pillar-icon">🌿</span>
+            <div class="pillar-title">Cultures Vivantes</div>
+            <p class="pillar-text">
+              Chaque identité historique — langue, tradition, art de vivre — est
+              protégée constitutionnellement. La diversité est la force de la
+              Fédération.
+            </p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">IV</span>
+            <span class="pillar-icon">💡</span>
+            <div class="pillar-title">Économie Libre & Humaine</div>
+            <p class="pillar-text">
+              Liberté totale d'entreprendre. Impôts minimaux. Responsabilité
+              sociale et environnementale portée par les communautés, non par la
+              bureaucratie.
+            </p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">V</span>
+            <span class="pillar-icon">⚡</span>
+            <div class="pillar-title">Souveraineté Énergétique</div>
+            <p class="pillar-text">
+              SMR régionaux et fermes solaires dans les steppes. Indépendance
+              totale. Énergie abondante et propre pour tous les États de la
+              Fédération.
+            </p>
+          </div>
+          <div class="pillar">
+            <span class="pillar-num">VI</span>
+            <span class="pillar-icon">🌾</span>
+            <div class="pillar-title">Agriculture Ancestrale</div>
+            <p class="pillar-text">
+              Retour à une alimentation saine, ancrée dans les terroirs et les
+              saisons. La nourriture redevient un lien vivant entre l'homme et
+              sa terre.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     GALERIE — PEUPLES & CULTURES
+══════════════════════════════════ -->
+    <section id="gallery" class="sec sec-alt">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow">Unité dans la Diversité</div>
+          <h2 class="sec-title">Les peuples <em>de la Fédération</em></h2>
+          <p class="sec-lead">
+            De l'Atlantique au Pacifique, chaque culture retrouve sa place.
+          </p>
+        </div>
+      </div>
+
+      <div style="padding: 0 2rem; max-width: 1100px; margin: 0 auto">
+        <div class="gal-grid reveal">
+          <!-- Grande image : paysage européen -->
+          <div class="gi">
+            <img
+              src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80&auto=format"
+              alt="Alpes européennes"
+              loading="lazy"
+            />
+            <div class="gi-overlay"></div>
+            <div class="gi-caption">
+              <span>Alpes Souveraines</span>
+              <strong>La montagne, mémoire des peuples</strong>
+            </div>
+          </div>
+          <!-- Petite 1 -->
+          <div class="gi">
+            <img
+              src="https://images.unsplash.com/photo-1548013146-72479768bada?w=600&q=80&auto=format"
+              alt="Culture folklorique"
+              loading="lazy"
+            />
+            <div class="gi-overlay"></div>
+            <div class="gi-caption">
+              <span>Traditions Vivantes</span>
+              <strong>Ce que les États ont tenté d'effacer</strong>
+            </div>
+          </div>
+          <!-- Petite 2 -->
+          <div class="gi">
+            <img
+              src="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=600&q=80&auto=format"
+              alt="Village européen"
+              loading="lazy"
+            />
+            <div class="gi-overlay"></div>
+            <div class="gi-caption">
+              <span>Terroirs Protégés</span>
+              <strong>L'agriculture retrouve ses racines</strong>
+            </div>
+          </div>
+          <!-- Petite 3 -->
+          <div class="gi">
+            <img
+              src="https://images.unsplash.com/photo-1467803738586-46b7eb7b16a1?w=600&q=80&auto=format"
+              alt="Côte atlantique"
+              loading="lazy"
+            />
+            <div class="gi-overlay"></div>
+            <div class="gi-caption">
+              <span>Côtes Atlantiques</span>
+              <strong>Bretagne, Galice, Irlande souveraines</strong>
+            </div>
+          </div>
+          <!-- Petite 4 -->
+          <div class="gi">
+            <img
+              src="https://images.unsplash.com/photo-1491557345352-5929e343eb89?w=600&q=80&auto=format"
+              alt="Peuples d'Europe centrale"
+              loading="lazy"
+            />
+            <div class="gi-overlay"></div>
+            <div class="gi-caption">
+              <span>Europe Centrale</span>
+              <strong>Saxe, Bohème, Moravie — libres</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     CARTE
+══════════════════════════════════ -->
+    <section id="carte" class="sec">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow">Architecture Territoriale</div>
+          <h2 class="sec-title">335 entités, <em>une Fédération</em></h2>
+          <p class="sec-lead">
+            États Souverains fondés sur les identités historiques. Districts
+            Autonomes pour les zones stratégiques. Chaque entité dispose de ses
+            propres lois.
+          </p>
+        </div>
+
+        <div class="map-section reveal">
+          <div class="map-head">
+            <div class="map-stats" id="map-stats" aria-live="polite"></div>
+          </div>
+          <div class="map-layout">
+            <div class="map-canvas-wrap">
+              <div
+                id="federation-map"
+                role="application"
+                aria-label="Carte des entités fédérées"
+              ></div>
+            </div>
+            <aside class="map-sidebar">
+              <input
+                type="search"
+                class="map-search"
+                id="map-search"
+                placeholder="Rechercher (ex. Daghestan, France…)"
+                autocomplete="off"
+              />
+              <ul class="country-list" id="country-list"></ul>
+            </aside>
+          </div>
+          <div class="map-detail" id="map-detail">
+            <p>
+              Sélectionne une zone pour afficher le détail des États et des
+              districts.
+            </p>
+          </div>
+        </div>
+
+        <!-- Territory list teaser -->
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            margin-top: 2rem;
+          "
+          class="reveal"
+        >
+          <div
+            style="
+              background: var(--white);
+              padding: 1.1rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 0.8rem;
+            "
+          >
+            <span style="font-size: 1.4rem">⚜️</span>
+            <div>
+              <span
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-weight: 600;
+                  font-size: 0.98rem;
+                  color: var(--blue-deep);
+                  display: block;
+                "
+                >Bretagne</span
+              ><span
+                style="
+                  font-size: 0.58rem;
+                  letter-spacing: 0.2em;
+                  text-transform: uppercase;
+                  color: var(--blue);
+                "
+                >État Souverain</span
+              >
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--white);
+              padding: 1.1rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 0.8rem;
+              border-left: 1px solid var(--border);
+            "
+          >
+            <span style="font-size: 1.4rem">🌹</span>
+            <div>
+              <span
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-weight: 600;
+                  font-size: 0.98rem;
+                  color: var(--blue-deep);
+                  display: block;
+                "
+                >Occitanie</span
+              ><span
+                style="
+                  font-size: 0.58rem;
+                  letter-spacing: 0.2em;
+                  text-transform: uppercase;
+                  color: var(--blue);
+                "
+                >État Souverain</span
+              >
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--white);
+              padding: 1.1rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 0.8rem;
+              border-top: 1px solid var(--border);
+            "
+          >
+            <span style="font-size: 1.4rem">🏔️</span>
+            <div>
+              <span
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-weight: 600;
+                  font-size: 0.98rem;
+                  color: var(--blue-deep);
+                  display: block;
+                "
+                >Catalogne</span
+              ><span
+                style="
+                  font-size: 0.58rem;
+                  letter-spacing: 0.2em;
+                  text-transform: uppercase;
+                  color: var(--blue);
+                "
+                >État Souverain</span
+              >
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--white);
+              padding: 1.1rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 0.8rem;
+              border-top: 1px solid var(--border);
+              border-left: 1px solid var(--border);
+            "
+          >
+            <span style="font-size: 1.4rem">🏛️</span>
+            <div>
+              <span
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-weight: 600;
+                  font-size: 0.98rem;
+                  color: var(--blue-deep);
+                  display: block;
+                "
+                >Gibraltar</span
+              ><span
+                style="
+                  font-size: 0.58rem;
+                  letter-spacing: 0.2em;
+                  text-transform: uppercase;
+                  color: #9a7a28;
+                "
+                >District Autonome</span
+              >
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--white);
+              padding: 1.1rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 0.8rem;
+              border-top: 1px solid var(--border);
+            "
+          >
+            <span style="font-size: 1.4rem">🦁</span>
+            <div>
+              <span
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-weight: 600;
+                  font-size: 0.98rem;
+                  color: var(--blue-deep);
+                  display: block;
+                "
+                >Bavière</span
+              ><span
+                style="
+                  font-size: 0.58rem;
+                  letter-spacing: 0.2em;
+                  text-transform: uppercase;
+                  color: var(--blue);
+                "
+                >État Souverain</span
+              >
+            </div>
+          </div>
+          <div
+            style="
+              background: var(--white);
+              padding: 1.1rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 0.8rem;
+              border-top: 1px solid var(--border);
+              border-left: 1px solid var(--border);
+            "
+          >
+            <span style="font-size: 1.4rem">🌄</span>
+            <div>
+              <span
+                style="
+                  font-family: 'Playfair Display', serif;
+                  font-weight: 600;
+                  font-size: 0.98rem;
+                  color: var(--blue-deep);
+                  display: block;
+                "
+                >Daghestan</span
+              ><span
+                style="
+                  font-size: 0.58rem;
+                  letter-spacing: 0.2em;
+                  text-transform: uppercase;
+                  color: #9a7a28;
+                "
+                >District Autonome</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     GOUVERNANCE
+══════════════════════════════════ -->
+    <section id="gouvernance" class="sec sec-alt">
+      <div class="wrap">
+        <div class="reveal">
+          <div class="eyebrow">Système de Gouvernance</div>
+          <h2 class="sec-title">Un pouvoir <em>toujours distribué</em></h2>
+          <p class="sec-lead">
+            Le pouvoir dans United Europe n'est jamais concentré. Il est
+            structurellement fragmenté, ancré dans la souveraineté du peuple.
+          </p>
+        </div>
+
+        <div class="gov-grid reveal">
+          <div class="gov-block">
+            <span class="gov-tag">Niveau I</span>
+            <h3 class="gov-title">Démocratie Directe dans les États</h3>
+            <p class="gov-text">
+              Chaque État gère ses propres lois, taxes et politiques sociales
+              via référendum direct. Le citoyen vote sur les lois qui le
+              concernent réellement, sans intermédiaire politique.
+            </p>
+          </div>
+          <div class="gov-block">
+            <span class="gov-tag">Niveau II</span>
+            <h3 class="gov-title">Sénat Fédéral Continental</h3>
+            <p class="gov-text">
+              Organe délibératif uniquement pour les affaires communes : défense
+              collective, réseau Maglev, politique énergétique. Mandat impératif
+              révocable. Représentation proportionnelle.
+            </p>
+          </div>
+          <div class="gov-block">
+            <span class="gov-tag">Économie</span>
+            <h3 class="gov-title">Capitalisme Libre & Humaniste</h3>
+            <p class="gov-text">
+              Liberté totale d'entreprendre. Impôts minimaux et transparents. La
+              responsabilité sociale et environnementale est portée par les
+              communautés, non imposée par une bureaucratie fédérale.
+            </p>
+          </div>
+          <div class="gov-block">
+            <span class="gov-tag">Justice</span>
+            <h3 class="gov-title">Le Droit Appartient au Peuple</h3>
+            <p class="gov-text">
+              Codes axiomatiques : courts, clairs, sans jargon. Tout citoyen
+              comprend les lois qui le gouvernent. La justice n'est plus le
+              privilège des spécialistes d'un système opaque.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     CTA
+══════════════════════════════════ -->
+    <section id="cta">
+      <div class="cta-emblem">
+        <svg
+          width="72"
+          height="72"
+          viewBox="0 0 72 72"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <circle
+            cx="36"
+            cy="36"
+            r="33"
+            fill="none"
+            stroke="rgba(251,215,14,0.25)"
+            stroke-width="1"
+          />
+          <g transform="translate(36,36)" fill="#fbd70e">
+            <g transform="rotate(0)   translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(30)  translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(60)  translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(90)  translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(120) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(150) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(180) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(210) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(240) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(270) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(300) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+            <g transform="rotate(330) translate(0,-27)">
+              <polygon
+                points="0,-5 1.4,-2.5 4.8,-1.8 2.4,0.6 3,3.8 0,2.2 -3,3.8 -2.4,0.6 -4.8,-1.8 -1.4,-2.5"
+              />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <h2 class="cta-title">
+        L'avenir appartient<br />aux <em>peuples libres</em>
+      </h2>
+      <p class="cta-sub">
+        United Europe n'est pas une utopie. C'est un projet de construction,
+        peuple par peuple, culture par culture.
+      </p>
+      <div class="cta-btns">
+        <a href="#manifeste" class="btn-gold">Lire le Manifeste</a>
+        <a
+          href="https://united-europe.fr"
+          class="btn-ghost-white"
+          target="_blank"
+          >united-europe.fr</a
+        >
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════
+     FOOTER
+══════════════════════════════════ -->
+    <footer>
+      <div class="footer-wrap">
+        <div>
+          <div class="footer-brand">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g transform="translate(10,10)" fill="#fbd70e">
+                <g transform="rotate(0)   translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(30)  translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(60)  translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(90)  translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(120) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(150) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(180) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(210) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(240) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(270) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(300) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+                <g transform="rotate(330) translate(0,-8)">
+                  <polygon
+                    points="0,-2.5 0.7,-1.2 2.4,-0.9 1.2,0.3 1.5,1.9 0,1.1 -1.5,1.9 -1.2,0.3 -2.4,-0.9 -0.7,-1.2"
+                  />
+                </g>
+              </g>
+            </svg>
+            United Europe
+          </div>
+          <p class="footer-tagline">
+            La Fédération Continentale des Peuples Libres. De l'Atlantique au
+            Pacifique. Pour la paix, la souveraineté et la renaissance de toutes
+            les cultures.
+          </p>
+        </div>
+        <div>
+          <span class="fcol-title">Navigation</span>
+          <ul class="flinks">
+            <li><a href="#manifeste">Manifeste</a></li>
+            <li><a href="#comparison">Avant / Après</a></li>
+            <li><a href="#pillars">Les Six Piliers</a></li>
+            <li><a href="#gallery">Les Peuples</a></li>
+            <li><a href="#gouvernance">Gouvernance</a></li>
+          </ul>
+        </div>
+        <div>
+          <span class="fcol-title">Le Projet</span>
+          <ul class="flinks">
+            <li><a href="#">Architecture Territoriale</a></li>
+            <li><a href="#">Charte Fédérale</a></li>
+            <li><a href="#">Néo-Caspia</a></li>
+            <li><a href="#">Réseau Maglev</a></li>
+            <li>
+              <a href="https://united-europe.fr" target="_blank"
+                >united-europe.fr</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span
+          >© 2025 United Europe — Fédération Continentale des Peuples
+          Libres</span
+        >
+        <span>united-europe.fr</span>
+      </div>
+    </footer>
+
+    <script>
+      // Reveal on scroll
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) e.target.classList.add('visible');
+          });
+        },
+        { threshold: 0.07 }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
+
+      // Nav scroll
+      const nav = document.querySelector('nav');
+      window.addEventListener('scroll', () => {
+        nav.style.boxShadow =
+          window.scrollY > 50 ? '0 1px 20px rgba(0,51,153,0.08)' : 'none';
+      });
+    </script>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+
+    <script>
+      const FEDERATION = [
+        {
+          id: 'mn',
+          name: 'Mongolie',
+          lat: 47.92,
+          lng: 106.91,
+          sc: 8,
+          dc: 3,
+          sl: [
+            'Omnogovi',
+            'Govi-Altay',
+            'Dornod',
+            'Govisumber–Dundgovi',
+            'Hovsgol',
+          ],
+          dl: ['Darhan-Uul', 'Orhon', 'Ulaanbaatar'],
+        },
+        {
+          id: 'ru',
+          name: 'Russie',
+          lat: 61.5,
+          lng: 55.3,
+          sc: 9,
+          dc: 9,
+          sl: [
+            'Caucase',
+            'Rostov',
+            'Briansk',
+            'Volga',
+            'Carélie',
+            'Ural',
+            'Krasnoïak',
+            'Irkoutsk',
+            'Transbaïkalie',
+          ],
+          dl: [
+            'Tchétchénie',
+            'Daghestan',
+            'Ossétie',
+            'Ingouchie',
+            'Birobidjan',
+            'Tchoukotka',
+            'Iamalo-Nénétsie',
+            'Touva',
+            'Kaliningrad',
+          ],
+        },
+        {
+          id: 'uz',
+          name: 'Ouzbékistan',
+          lat: 41.32,
+          lng: 69.24,
+          sc: 3,
+          dc: 1,
+          sl: ['Karakalpakstan', 'Navoiy', 'Surkhandarya'],
+          dl: ['Tashkent'],
+        },
+        {
+          id: 'tm',
+          name: 'Turkménistan',
+          lat: 39.0,
+          lng: 59.56,
+          sc: 4,
+          dc: 1,
+          sl: ['Balkan', 'Dasoguz', 'Ahal', 'Lebap'],
+          dl: ['Ashgabat'],
+        },
+        {
+          id: 'kz',
+          name: 'Kazakhstan',
+          lat: 48.02,
+          lng: 66.92,
+          sc: 7,
+          dc: 2,
+          sl: [
+            'Aktobe',
+            'Mangystau',
+            'Turkistan',
+            'Ulytau',
+            'Pavlodar',
+            'Karaganda',
+            'Abai',
+          ],
+          dl: ['Almaty', 'Akmola'],
+        },
+        {
+          id: 'kg',
+          name: 'Kirghizistan',
+          lat: 41.2,
+          lng: 74.77,
+          sc: 6,
+          dc: 2,
+          sl: ['Bakten', 'Jalal-Abad', 'Talas', 'Chy', 'Issyk', 'Naryn'],
+          dl: ['Osh', 'Bishkek'],
+        },
+        {
+          id: 'tj',
+          name: 'Tadjikistan',
+          lat: 38.86,
+          lng: 71.28,
+          sc: 3,
+          dc: 0,
+          sl: ['Gorno-Badakshskan', 'Khaton', 'Sughd'],
+          dl: [],
+        },
+        {
+          id: 'ee',
+          name: 'Estonie',
+          lat: 58.6,
+          lng: 25.01,
+          sc: 1,
+          dc: 2,
+          sl: ['État estonien'],
+          dl: ['Saare', 'Hiiu'],
+        },
+        {
+          id: 'lv',
+          name: 'Lettonie',
+          lat: 56.88,
+          lng: 24.61,
+          sc: 1,
+          dc: 0,
+          sl: ['État letton'],
+          dl: [],
+        },
+        {
+          id: 'lt',
+          name: 'Lituanie',
+          lat: 55.17,
+          lng: 23.88,
+          sc: 1,
+          dc: 1,
+          sl: ['État lituanien'],
+          dl: ['Vilnius'],
+        },
+        {
+          id: 'by',
+          name: 'Biélorussie',
+          lat: 53.71,
+          lng: 27.95,
+          sc: 5,
+          dc: 1,
+          sl: ['Brestn', 'Hrdona', 'Homiel', 'Mahiliow', 'Vitebsk'],
+          dl: ['Minsk'],
+        },
+        {
+          id: 'ua',
+          name: 'Ukraine',
+          lat: 49.0,
+          lng: 31.38,
+          sc: 4,
+          dc: 2,
+          sl: ['Ruthénie', 'Volhynie', 'Sloboda', 'Zaporoguie'],
+          dl: ['Tauride', 'Boudjak'],
+        },
+        {
+          id: 'lh',
+          name: 'Louhansk',
+          lat: 48.8,
+          lng: 39,
+          sc: 1,
+          dc: 0,
+          sl: ['Louhansk'],
+          dl: [''],
+        },
+        {
+          id: 'dn',
+          name: 'Donetsk',
+          lat: 48,
+          lng: 37.8,
+          sc: 1,
+          dc: 0,
+          sl: ['Donetsk'],
+          dl: [''],
+        },
+        {
+          id: 'cr',
+          name: 'Crimée',
+          lat: 45.2,
+          lng: 34.2,
+          sc: 1,
+          dc: 0,
+          sl: ['Crimée'],
+          dl: [''],
+        },
+        {
+          id: 'pt',
+          name: 'Portugal',
+          lat: 39.4,
+          lng: -8.22,
+          sc: 3,
+          dc: 1,
+          sl: ['Centre', 'Nord', 'Alentejo'],
+          dl: ['Lisbonne'],
+        },
+        {
+          id: 'es',
+          name: 'Espagne',
+          lat: 40.46,
+          lng: -3.75,
+          sc: 8,
+          dc: 6,
+          sl: [
+            'Andalousie',
+            'Estrémadure',
+            'Castille y la Mancha',
+            'Murcia',
+            'Castilla y Leon',
+            'Galicia',
+            'Pais Basco',
+            'Aragon',
+          ],
+          dl: [
+            'Canaries',
+            'Baléares',
+            'Melilla',
+            'Ceuta',
+            'Andorre',
+            'Madrid',
+            ,
+          ],
+        },
+        {
+          id: 'srpska',
+          name: 'Republika Srpska',
+          lat: 44.5,
+          lng: 17.5,
+          sc: 1,
+          dc: 0,
+          sl: ['Republika Srpska'],
+          dl: [],
+        },
+        {
+          id: 'voj',
+          name: 'Voïvodine',
+          lat: 45.5,
+          lng: 19.8,
+          sc: 1,
+          dc: 0,
+          sl: ['Voïvodine'],
+          dl: [],
+        },
+        {
+          id: 'fo',
+          name: 'Féroé',
+          lat: 62.0,
+          lng: -6.8,
+          sc: 1,
+          dc: 0,
+          sl: ['Féroé'],
+          dl: [],
+        },
+        {
+          id: 'sj',
+          name: 'Svalbard',
+          lat: 78.0,
+          lng: 16.0,
+          sc: 1,
+          dc: 0,
+          sl: ['Svalbard'],
+          dl: [],
+        },
+        {
+          id: 'ax',
+          name: 'Åland',
+          lat: 60.12,
+          lng: 19.9,
+          sc: 1,
+          dc: 0,
+          sl: ['Åland'],
+          dl: [],
+        },
+        {
+          id: 'im',
+          name: 'Île de Man',
+          lat: 54.23,
+          lng: -4.55,
+          sc: 1,
+          dc: 0,
+          sl: ['Île de Man'],
+          dl: [],
+        },
+        {
+          id: 'je',
+          name: 'Jersey',
+          lat: 49.21,
+          lng: -2.13,
+          sc: 1,
+          dc: 0,
+          sl: ['Jersey'],
+          dl: [],
+        },
+        {
+          id: 'gg',
+          name: 'Guernesey',
+          lat: 49.46,
+          lng: -2.58,
+          sc: 1,
+          dc: 0,
+          sl: ['Guernesey'],
+          dl: [],
+        },
+        {
+          id: 'gi',
+          name: 'Gibraltar',
+          lat: 36.14,
+          lng: -5.35,
+          sc: 1,
+          dc: 0,
+          sl: ['Gibraltar'],
+          dl: [],
+        },
+        {
+          id: 'sakha',
+          name: 'Sakha',
+          lat: 63.0,
+          lng: 129.0,
+          sc: 1,
+          dc: 0,
+          sl: ['Sakha'],
+          dl: [],
+        },
+        {
+          id: 'cat',
+          name: 'Catalogne',
+          lat: 41.65,
+          lng: 1.85,
+          sc: 1,
+          dc: 0,
+          sl: ['Catalogne'],
+          dl: [],
+        },
+        {
+          id: 'fr',
+          name: 'France',
+          lat: 46.23,
+          lng: 2.21,
+          sc: 11,
+          dc: 5,
+          sl: [
+            'Occitanie–Provences Alpes',
+            'Nouvelle-Aquitaine',
+            'Auvergne-Rhône-Alpes',
+            'Haut de France–Normandie',
+            'Bourgogne–Franche–Grand-Est',
+            'Centre-Val-de Loire–Pays-de-la-Loire',
+            'Guyane',
+            'Martinique',
+            'Guadeloupe',
+            'La Réunion',
+            'Polynésie',
+          ],
+          dl: [
+            'Paris',
+            'Mayotte',
+            'Saint-Pierre-et-Miquelon',
+            'Wallis-et-Futuna',
+            'Monaco',
+          ],
+        },
+        {
+          id: 'bre',
+          name: 'Bretagne',
+          lat: 48.2,
+          lng: -2.8,
+          sc: 1,
+          dc: 0,
+          sl: ['Bretagne'],
+          dl: [],
+        },
+        {
+          id: 'eus',
+          name: 'Pays Basque',
+          lat: 43.15,
+          lng: -1.45,
+          sc: 1,
+          dc: 0,
+          sl: ['Pays Basque'],
+          dl: [],
+        },
+        {
+          id: 'cor',
+          name: 'Corse',
+          lat: 42.15,
+          lng: 9.1,
+          sc: 1,
+          dc: 0,
+          sl: ['Corse'],
+          dl: [],
+        },
+        {
+          id: 'sav',
+          name: 'Savoie',
+          lat: 45.5,
+          lng: 6.35,
+          sc: 1,
+          dc: 0,
+          sl: ['Savoie'],
+          dl: [],
+        },
+        {
+          id: 'it',
+          name: 'Italie',
+          lat: 42.64,
+          lng: 12.67,
+          sc: 8,
+          dc: 2,
+          sl: [
+            'Sardaigne',
+            'Sicile',
+            'Calabria',
+            'Lazio',
+            'Toscane',
+            'Veneto',
+            'Lombardie',
+            'Piemonte',
+          ],
+          dl: ['Vatican', 'Molise'],
+        },
+        {
+          id: 'be',
+          name: 'Belgique',
+          lat: 50.5,
+          lng: 4.47,
+          sc: 2,
+          dc: 2,
+          sl: ['Flandres', 'Wallonie'],
+          dl: ['Luxembourg', 'Bruxelles'],
+        },
+        {
+          id: 'ch',
+          name: 'Suisse',
+          lat: 46.82,
+          lng: 8.23,
+          sc: 3,
+          dc: 4,
+          sl: ['Oberland-Bernois', 'Argovie', 'Grissons'],
+          dl: ['Bâle', 'Lausanne', 'Zurich', 'Fribourg'],
+        },
+        {
+          id: 'nl',
+          name: 'Pays-Bas',
+          lat: 52.13,
+          lng: 5.29,
+          sc: 4,
+          dc: 2,
+          sl: ['Noord-Brabant', 'Hollandes', 'Drenthe', 'Oversijssel'],
+          dl: ['Utrecht', 'Flevoland'],
+        },
+        {
+          id: 'de',
+          name: 'Allemagne',
+          lat: 51.16,
+          lng: 10.45,
+          sc: 7,
+          dc: 4,
+          sl: [
+            'Rhénalie',
+            'Niedersachsen',
+            'Bade-Wurtenberg',
+            'Bavière',
+            'Saxe',
+            'Bandebourg',
+            'Poméranie',
+          ],
+          dl: ['Sarre', 'Berlin', 'Hambourg', 'Brême'],
+        },
+        {
+          id: 'at',
+          name: 'Autriche',
+          lat: 47.52,
+          lng: 14.55,
+          sc: 5,
+          dc: 1,
+          sl: ['Tirol', 'Salzburg', 'Niederösterreich', 'Oberösterreich'],
+          dl: ['Vienne'],
+        },
+        {
+          id: 'cz',
+          name: 'Tchéquie',
+          lat: 49.82,
+          lng: 15.47,
+          sc: 3,
+          dc: 1,
+          sl: ['Bohême', 'Moravie', 'Silésie'],
+          dl: ['Prague'],
+        },
+        {
+          id: 'si',
+          name: 'Slovénie',
+          lat: 46.15,
+          lng: 14.99,
+          sc: 3,
+          dc: 0,
+          sl: ['Nortankjska', 'Starjerska', 'Dolenjska'],
+          dl: [],
+        },
+        {
+          id: 'hu',
+          name: 'Hongrie',
+          lat: 47.16,
+          lng: 19.5,
+          sc: 3,
+          dc: 0,
+          sl: ['Transdanubie', 'Méridionale', 'Septentrionale'],
+          dl: [],
+        },
+        {
+          id: 'hr',
+          name: 'Croatie',
+          lat: 45.1,
+          lng: 15.2,
+          sc: 3,
+          dc: 1,
+          sl: ['Dalmatie', 'Slavonie', 'Kvarner'],
+          dl: ['Istrie'],
+        },
+        {
+          id: 'pl',
+          name: 'Pologne',
+          lat: 51.92,
+          lng: 19.15,
+          sc: 5,
+          dc: 0,
+          sl: [
+            'Wielkopolska',
+            'Varmie-Mazurie',
+            'Lublin',
+            'Marzeovie',
+            'Silésie',
+          ],
+          dl: [],
+        },
+        {
+          id: 'sk',
+          name: 'Slovaquie',
+          lat: 48.67,
+          lng: 19.7,
+          sc: 4,
+          dc: 1,
+          sl: ['Tranvsky', 'Nitriansky', 'Banskobystricky', 'Kosicky'],
+          dl: ['Bartislava'],
+        },
+        {
+          id: 'ba',
+          name: 'Bosnie-Herzégovine',
+          lat: 43.92,
+          lng: 17.68,
+          sc: 4,
+          dc: 4,
+          sl: [
+            'Zapadnohercegovacki',
+            'Srpska',
+            'Sprednjobosanksi',
+            'Zenicko-Dobojski',
+          ],
+          dl: ['Bosankso-Podrinjski', 'Posavski', 'Brkco', 'Sarajevo'],
+        },
+        {
+          id: 'me',
+          name: 'Monténégro',
+          lat: 42.825,
+          lng: 19.25,
+          sc: 4,
+          dc: 2,
+          sl: ['Niksic', 'Bar', 'Zabljak', 'Rozaje'],
+          dl: ['Skadarsko-Jezero', 'Kotor'],
+        },
+        {
+          id: 'rs',
+          name: 'Serbie',
+          lat: 44.02,
+          lng: 20.92,
+          sc: 4,
+          dc: 1,
+          sl: ['Vojvodina', 'Raska', 'Timok-I-Branicevo', 'Junzno-Pomoravlje'],
+          dl: ['Sandjak'],
+        },
+        {
+          id: 'xk',
+          name: 'Kosovo',
+          lat: 42.6,
+          lng: 20.9,
+          sc: 4,
+          dc: 1,
+          sl: ['Pejes', 'Mitrovices', 'Gjilanit', 'Prizrenit'],
+          dl: ['Pristhines'],
+        },
+        {
+          id: 'mk',
+          name: 'Macédoine du Nord',
+          lat: 41.61,
+          lng: 21.75,
+          sc: 4,
+          dc: 0,
+          sl: ['Skopje', 'Vardar', 'Pélagonie', 'Polog'],
+          dl: [],
+        },
+        {
+          id: 'al',
+          name: 'Albanie',
+          lat: 41.2,
+          lng: 19.99,
+          sc: 6,
+          dc: 1,
+          sl: ['Shkoder', 'Dibër', 'Korçë', 'Berat', 'Durrës', 'Tiranë'],
+          dl: ['Vlorë'],
+        },
+        {
+          id: 'gr',
+          name: 'Grèce',
+          lat: 39.07,
+          lng: 21.82,
+          sc: 5,
+          dc: 2,
+          sl: ['Macédoine', 'Thessaly', 'Péloponnèse', 'Thrace', 'Egée'],
+          dl: ['Crète', 'Ionian'],
+        },
+        {
+          id: 'bg',
+          name: 'Bulgarie',
+          lat: 42.73,
+          lng: 25.49,
+          sc: 5,
+          dc: 1,
+          sl: ['Kyustendil', 'Vrasata', 'Razgard', 'Targovisthe', 'Sliven'],
+          dl: ['Sofia'],
+        },
+        {
+          id: 'ro',
+          name: 'Roumanie',
+          lat: 45.94,
+          lng: 24.97,
+          sc: 5,
+          dc: 2,
+          sl: ['Oltenia', 'Muntenia', 'Transilavnia', 'Crisana', 'Bucovina'],
+          dl: ['Bucarest', 'Dobregea'],
+        },
+        {
+          id: 'md',
+          name: 'Moldavie',
+          lat: 47.41,
+          lng: 28.37,
+          sc: 4,
+          dc: 1,
+          sl: ['Cahul', 'Balti', 'Tighina', 'Orhei'],
+          dl: ['Gagaouzie'],
+        },
+        {
+          id: 'md-pmr',
+          name: 'Transnistrie',
+          lat: 47.25,
+          lng: 29.16,
+          sc: 1,
+          dc: 0,
+          sl: ['Transnistrie'],
+          dl: [],
+        },
+        {
+          id: 'gb-eng',
+          name: 'Angleterre',
+          lat: 52.36,
+          lng: -1.17,
+          sc: 6,
+          dc: 1,
+          sl: [
+            'Devon',
+            'Hampshire',
+            'Northampton',
+            'Leicester',
+            'Westmorland',
+            'Chester',
+          ],
+          dl: ['Londres'],
+        },
+        {
+          id: 'gb-wls',
+          name: 'Pays de Galles',
+          lat: 52.13,
+          lng: -3.78,
+          sc: 4,
+          dc: 1,
+          sl: ['Powys', 'Gwynedd', 'Monmouthshire', 'Carmarthenshire'],
+          dl: ['Anglesey'],
+        },
+        {
+          id: 'gb-sct',
+          name: 'Écosse',
+          lat: 56.49,
+          lng: -4.2,
+          sc: 4,
+          dc: 3,
+          sl: ['Argyl-Bute', 'Galloway', 'Highland', 'Aberdeenshire'],
+          dl: ['Shetland', 'Inner-Hebrides', 'Outer-Hebrides'],
+        },
+        {
+          id: 'ie',
+          name: 'Irlande',
+          lat: 53.41,
+          lng: -8.24,
+          sc: 4,
+          dc: 0,
+          sl: ['Munster', 'Leinster', 'Connaught', 'Donegal'],
+          dl: [],
+        },
+        {
+          id: 'gb-nir',
+          name: 'Irlande du Nord',
+          lat: 54.79,
+          lng: -6.49,
+          sc: 4,
+          dc: 1,
+          sl: [
+            'Derry-Strabane',
+            'Causeway-Coast-Glens',
+            'Armagh-Banbridge-Craigavon',
+            'Antrim-Newtownabbey',
+          ],
+          dl: ['Belfast'],
+        },
+        {
+          id: 'is',
+          name: 'Islande',
+          lat: 64.96,
+          lng: -19.02,
+          sc: 4,
+          dc: 1,
+          sl: ['Austurland', 'Suourland', 'Norourland', 'Vesturland'],
+          dl: ['Westfjords'],
+        },
+        {
+          id: 'gl',
+          name: 'Groenland',
+          lat: 71.71,
+          lng: -42.6,
+          sc: 4,
+          dc: 0,
+          sl: ['Avannaata', 'Qeqqata', 'Sermersooq', 'Nationalparken'],
+          dl: [],
+        },
+        {
+          id: 'no',
+          name: 'Norvège',
+          lat: 60.47,
+          lng: 8.47,
+          sc: 6,
+          dc: 1,
+          sl: [
+            'Troms-Og-Finnmark',
+            'Nordland',
+            'Trondelag',
+            'Innlandet-More-Og-Romsdal',
+            'Vestland-Rogaland-Agder',
+            'Viken-Vestfold',
+          ],
+          dl: ['Oslo'],
+        },
+        {
+          id: 'se',
+          name: 'Suède',
+          lat: 60.13,
+          lng: 15.64,
+          sc: 4,
+          dc: 1,
+          sl: ['Norrland', 'Vasterbotten', 'Svealand', 'Götaland'],
+          dl: ['Gotland'],
+        },
+        {
+          id: 'sapmi',
+          name: 'Laponie',
+          lat: 68.5,
+          lng: 22.0,
+          sc: 1,
+          dc: 0,
+          sl: ['Laponie'],
+          dl: [],
+        },
+        {
+          id: 'fi',
+          name: 'Finlande',
+          lat: 61.92,
+          lng: 25.75,
+          sc: 4,
+          dc: 0,
+          sl: ['Ostrobotnie', 'Carélie-Cajanie', 'Uusimaa', 'Pirkamaa'],
+          dl: [],
+        },
+        {
+          id: 'tr',
+          name: 'Turquie',
+          lat: 38.96,
+          lng: 35.24,
+          sc: 5,
+          dc: 0,
+          sl: [
+            'Marmara',
+            'Ege',
+            'Iç-Akdeniz-Anadolu',
+            'Karadeniz',
+            'Dogu-Guneydogu-Anadolu',
+          ],
+          dl: [],
+        },
+        {
+          id: 'krd',
+          name: 'Kurdistan',
+          lat: 38,
+          lng: 43,
+          sc: 1,
+          dc: 0,
+          sl: ['Kurdistan'],
+          dl: [],
+        },
+        {
+          id: 'nk',
+          name: 'Karabagh',
+          lat: 39.76,
+          lng: 46.75,
+          sc: 1,
+          dc: 0,
+          sl: ['Karabagh'],
+          dl: [],
+        },
+        {
+          id: 'am',
+          name: 'Arménie',
+          lat: 40.07,
+          lng: 45.04,
+          sc: 3,
+          dc: 1,
+          sl: ['Aragatsotn', 'Ararat', 'Syunik'],
+          dl: ['Yerevan'],
+        },
+        {
+          id: 'az',
+          name: 'Azerbaïdjan',
+          lat: 40.14,
+          lng: 47.58,
+          sc: 3,
+          dc: 2,
+          sl: ['Aran', 'Shaki-Zaqtala-Gandja', 'Lankaran'],
+          dl: ['Bakou', 'Nakhchivan'],
+        },
+        {
+          id: 'ge',
+          name: 'Géorgie',
+          lat: 42.0,
+          lng: 43.5,
+          sc: 3,
+          dc: 1,
+          sl: ['Imereti', 'Kakheti', 'Shida-Karlti'],
+          dl: ['Adjarie'],
+        },
+        {
+          id: 'oss',
+          name: 'Ossétie',
+          lat: 43.05,
+          lng: 44.65,
+          sc: 1,
+          dc: 0,
+          sl: ['Ossétie'],
+          dl: [],
+        },
+        {
+          id: 'abk',
+          name: 'Abkhazie',
+          lat: 42.93,
+          lng: 41.55,
+          sc: 1,
+          dc: 0,
+          sl: ['Abkhazie'],
+          dl: [],
+        },
+        {
+          id: 'cy',
+          name: 'Chypre',
+          lat: 35.13,
+          lng: 33.43,
+          sc: 2,
+          dc: 0,
+          sl: ['Kypros', 'Kibris'],
+          dl: [],
+        },
+      ];
+      function federationTotals(rows) {
+        let states = 0;
+        let districts = 0;
+        for (const r of rows) {
+          states += r.sc;
+          districts += r.dc;
+        }
+        return {
+          states,
+          districts,
+          entities: states + districts,
+          areas: rows.length,
+        };
+      }
+
+      function listWithGaps(labels, count, label) {
+        const items = (labels || []).slice();
+        const missing = count - items.length;
+        if (missing > 0) {
+          items.push(`… +${missing} ${label} (à nominaliser dans ta maille)`);
+        }
+        return items;
+      }
+
+      function renderDetail(row) {
+        const detail = document.getElementById('map-detail');
+        const states = listWithGaps(row.sl, row.sc, 'états');
+        const districts = listWithGaps(row.dl, row.dc, 'districts');
+        const districtBody =
+          row.dc > 0
+            ? `<ul>${districts.map((s) => `<li>${s}</li>`).join('')}</ul>`
+            : '';
+        detail.innerHTML = `
+    <h3>${row.name}</h3>
+    <p><strong>États souverains :</strong> ${row.sc} · <strong>districts autonomes :</strong> ${row.dc} · <strong>Sous-total :</strong> ${row.sc + row.dc}</p>
+    <div class="cols">
+      <div>
+        <h3>États (${row.sc})</h3>
+        <ul>${states.map((s) => `<li>${s}</li>`).join('')}</ul>
+      </div>
+      <div>
+        <h3>DISTRICTS AUTONOMES (${row.dc})</h3>
+        ${districtBody}
+      </div>
+    </div>
+  `;
+      }
+
+      function initFederationMap() {
+        const stats = document.getElementById('map-stats');
+        const listRoot = document.getElementById('country-list');
+        const search = document.getElementById('map-search');
+        const totals = federationTotals(FEDERATION);
+        stats.innerHTML = `
+    <span>${totals.areas} zones</span>
+    <span>${totals.states} états</span>
+    <span>${totals.districts} districts</span>
+    <span>${totals.entities} entités</span>
+  `;
+
+        const map = L.map('federation-map', {
+          scrollWheelZoom: true,
+          zoomControl: true,
+        }).setView([52, 35], 3);
+        L.tileLayer(
+          'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',
+          {
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
+            subdomains: 'abcd',
+            maxZoom: 20,
+          }
+        ).addTo(map);
+
+        const markers = {};
+
+        function setActive(id) {
+          listRoot.querySelectorAll('button').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.dataset.id === id);
+          });
+        }
+
+        function focusRow(row) {
+          map.flyTo([row.lat, row.lng], Math.max(map.getZoom(), 5), {
+            duration: 0.85,
+          });
+          markers[row.id].openPopup();
+          renderDetail(row);
+          setActive(row.id);
+        }
+
+        FEDERATION.slice()
+          .sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+          .forEach((row) => {
+            const total = row.sc + row.dc;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.id = row.id;
+            btn.innerHTML = `${row.name}<small>${total}</small>`;
+            btn.addEventListener('click', () => focusRow(row));
+            listRoot.appendChild(btn);
+          });
+
+        FEDERATION.forEach((row) => {
+          const marker = L.circleMarker([row.lat, row.lng], {
+            radius: 7,
+            weight: 2,
+            color: '#052c77',
+            fillColor: '#2d84ff',
+            fillOpacity: 0.92,
+          }).addTo(map);
+          marker.bindPopup(
+            `<strong>${row.name}</strong><br/>${row.sc} états · ${row.dc} districts · <strong>${row.sc + row.dc}</strong> entités`
+          );
+          marker.on('click', () => {
+            focusRow(row);
+          });
+          markers[row.id] = marker;
+        });
+
+        search.addEventListener('input', () => {
+          const q = search.value.trim().toLowerCase();
+          listRoot.querySelectorAll('button').forEach((btn) => {
+            const row = FEDERATION.find((r) => r.id === btn.dataset.id);
+            const hay =
+              `${row.name} ${row.sl.join(' ')} ${row.dl.join(' ')}`.toLowerCase();
+            btn.style.display = !q || hay.includes(q) ? '' : 'none';
+          });
+        });
+
+        renderDetail(FEDERATION.find((r) => r.id === 'fr'));
+        setActive('fr');
+      }
+
+      const revealElements = document.querySelectorAll('[data-reveal]');
+      const counters = document.querySelectorAll('[data-target]');
+
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+            entry.target.classList.add('show');
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { threshold: 0.18 }
+      );
+
+      revealElements.forEach((item) => revealObserver.observe(item));
+
+      const counterObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) {
+              return;
+            }
+
+            const node = entry.target;
+            const target = Number(node.getAttribute('data-target')) || 0;
+            const increment = Math.max(1, Math.ceil(target / 55));
+            let value = 0;
+
+            const timer = window.setInterval(() => {
+              value += increment;
+              if (value >= target) {
+                value = target;
+                window.clearInterval(timer);
+              }
+              node.textContent = String(value);
+            }, 18);
+
+            counterObserver.unobserve(node);
+          });
+        },
+        { threshold: 0.45 }
+      );
+
+      counters.forEach((counter) => counterObserver.observe(counter));
+
+      if (typeof L !== 'undefined') {
+        initFederationMap();
+      }
+    </script>
+  </body>
+</html>
